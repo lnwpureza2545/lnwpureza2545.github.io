@@ -1,0 +1,66 @@
+const cThai={night:'เกมสยองขวัญ 2 มิติ · ทีม 3 คน',rails:'เกมสยองขวัญ · ทำคนเดียว',knight:'เกมแอ็กชัน RPG · เล่นร่วมกัน',ramen:'เกมส่งอาหาร · ทีม 5 คน',songkran:'ออกแบบเกมใน 7 วัน',asset:'ฉากโรงตีเหล็ก',ball:'เกมแพลตฟอร์ม 3 ด่าน'}
+const cShort={night:'2D horror shop simulator · Team of 3',rails:'First-person horror · Solo',knight:'Co-op action RPG',ramen:'Time management · Team of 5',songkran:'Thailand Summer Jam · 7 days',asset:'Blacksmith workshop',ball:'Three-stage platformer'}
+const projects=[
+['night','night85.jpg','Design','1:28','Run a small shop on the night shift. Decide whether to serve each customer or use a talisman to banish a spirit.','How can a routine task make the player uneasy? Reaching for an item takes the customer out of view. When the player turns back, a shadow may have appeared over a shoulder.','I designed the sequence of serving customers and timed the clues that inform the decision to sell or use a talisman.'],
+['rails','rails.jpg','Design Code','0:23','A first-person horror game about finding three keys to unlock a railway tunnel.','Limited visibility keeps the next stretch of track uncertain. Sound gives the player a reason to listen before moving.','I built this solo, from the level layout and gameplay systems to the environmental storytelling.'],
+['knight','project2.webp','Design','0:14','A co-op action RPG set in a dungeon. A stranger in armor becomes the player’s only ally.','Where can one player stop to help the other without losing the thrill of discovering a new room?','I designed the dungeon layout, wrote the narrative and planned the checkpoint system.'],
+['ramen','ride.jpg','Design Audio Code','0:23','A young rider takes over the family ramen shop and races to deliver orders.','The dialogue slows things down between deliveries so the player has time to get to know the family.','On a team of five, I wrote the story and dialogue, built the dialogue system and created sound effects.'],
+['songkran','Peemapol_TSJ2026.webp','Design','','Get to the office during Songkran without getting wet in this seven-day game jam design.','Six recognizable trap types let players weigh a faster route against arriving soaked.','I wrote the game design document and designed the core loop, traps and checkpoints. I also set the visual and audio direction.'],
+['asset','project3.webp','3D Art','','A blacksmith’s workshop built from a visual reference for real-time rendering.','I focused on keeping the silhouettes distinct and the materials readable in low light.','I modeled high- and low-poly assets, unwrapped UVs, baked maps, textured the props and lit the scene.'],
+['ball','project-ball.png','Code','0:16','Guide a ball through three stages and reach the portal in this Unity 2D platformer.','The first stages teach movement and jump timing before the tougher platform sequences.','I implemented movement, scoring, health, respawning and level progression in C#.']
+]
+const $=s=>document.querySelector(s), modal=$('dialog')
+let filter='All',th=false
+function render(){
+$('#filters').innerHTML=['All','Design','Code','Audio','3D Art'].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')
+$('#grid').innerHTML=projects.filter(p=>filter==='All'||p[2].includes(filter)).map(([k,img,t,time])=>k==='night'?nightCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>').join('')
+}
+const ui=['Work','About','Contact','View work','Résumé','Portfolio PDF','Selected work','About me','Get in touch','Download résumé','Portfolio PDF','Back to top']
+const thai=['ผลงาน','เกี่ยวกับผม','ติดต่อ','ดูผลงาน','เรซูเม่','พอร์ต PDF','ผลงานที่เลือกมา','เกี่ยวกับผม','ติดต่อผม','ดาวน์โหลดเรซูเม่','พอร์ต PDF','กลับขึ้นด้านบน']
+function labels(){document.querySelectorAll('nav a,.actions a,h2:not(#title),.links a:nth-child(n+4)').forEach((el,i)=>{[...el.childNodes].find(n=>n.nodeType===3).textContent=(th?thai:ui)[i]})}
+$('#filters').onclick=e=>{if(e.target.matches('button')){filter=e.target.textContent;render();$('#filters [aria-pressed=true]').focus({preventScroll:true})}}
+const gallery={ramen:[['ramen-progress-1.png','Dialogue prototype'],['project-ramen.png','Dialogue sounds in Audacity'],['ramen-progress-2.png','Engine distortion in Audacity'],['ramen-progress-3.png','Sound library']],asset:[['3d-reference.webp','Visual reference'],['3d-realwork.webp','My final render']],songkran:[['Peemapol_TSJ2026.webp','Certificate of participation · Thailand Summer Jam 2026']]}
+$('#grid').onclick=e=>{
+const key=e.target.closest('button')?.dataset.key
+if(!key)return
+const c=cases[key],p=projects.find(x=>x[0]===key)
+$('article').innerHTML='<div class="role">'+c.label+'</div><h2 id="title">'+c.title+'</h2><small>'+c.role+'</small>'+(c.video?'<video playsinline controls autoplay poster="'+p[1]+'" src="'+c.video+'"></video>':'<br><br>')+'<p>'+(th?c.summary:p[4])+'</p><h3>'+(th?'โจทย์การออกแบบ':'Design focus')+'</h3><p>'+(th?c.focus:p[5])+'</p><h3>'+(th?'สิ่งที่ผมทำ':'My contribution')+'</h3><p>'+(th?c.contribution:p[6])+'</p>'+(gallery[key]||[]).map(([src,label])=>'<figure><a href="'+src+'" target="_blank"><img loading="lazy" src="'+src+'" alt="'+label+'"></a><figcaption>'+label+'</figcaption></figure>').join('')
+if(key==='night'){
+ const player=$('article video')
+ const row=document.createElement('div')
+ row.className='clips'
+ row.innerHTML='<button aria-pressed="true">Trailer · 1:28</button><button aria-pressed="false">Gameplay · 3:44</button>'
+ const guide=document.createElement('a')
+ guide.href='Night-Shift-GDD-Portfolio.pdf'
+ guide.target='_blank'
+ guide.rel='noopener'
+ guide.textContent=th?'อ่าน GDD · PDF 6 หน้า':'View GDD · Thai PDF (6 pages)'
+ guide.onclick=()=>{player.pause()}
+ row.append(guide)
+ player.before(row)
+ const play=(game,time=0)=>{
+  const url=game?'night-gameplay.mp4':'night-trailer.mp4'
+  if(player.getAttribute('src')!==url)player.src=url
+  player.currentTime=time
+  player.play().catch(()=>{})
+  Array.from(row.querySelectorAll('button')).forEach((b,i)=>b.setAttribute('aria-pressed',i===Number(game)))
+ }
+ row.children[0].onclick=()=>play(false)
+ row.children[1].onclick=()=>play(true)
+ const sequence=document.createElement('div')
+ sequence.className='sequence'
+ sequence.innerHTML=[65,75,85].map((t,i)=>'<button><img src="night'+t+'.jpg" alt="">01:'+String(t-60).padStart(2,'0')+' · '+(th?['รับออร์เดอร์','หยิบสินค้า','สังเกตเงา']:['Order','Fetch','Shadow'])[i]+'</button>').join('')
+ Array.from(sequence.children).forEach((b,i)=>b.onclick=()=>{play(true,65+10*i);row.scrollIntoView({block:'start'})})
+ $('article').append(sequence)
+}
+modal.showModal();modal.scrollTop=0
+}
+modal.onclick=e=>{if(e.target===modal)modal.close()}
+modal.onclose=()=>$('article').replaceChildren()
+$('#lang').onclick=()=>{th=!th;render();labels();document.documentElement.lang=th?'th':'en';$('#lang').innerHTML=th?'TH <span>/ EN</span>':'EN <span>/ TH</span>';document.querySelectorAll('[data-th]').forEach(el=>{el.dataset.en??=el.textContent;el.textContent=th?el.dataset.th:el.dataset.en})}
+render()
+$("#lang").click()
+
+function nightCard(){
+ return '<button class="card night" data-key="night"><span class="pic"><img src="night85.jpg" alt=""><i>▶ Trailer · 1:28</i></span><span class="feature"><small>FEATURED PROJECT</small><strong>NIGHT SHIFT</strong><em>'+(th?cThai.night:cShort.night)+'</em><small>Game Designer · Unity · PC</small><span class="story">'+(th?'ตอนหันไปหยิบของ ลูกค้ายังยืนอยู่คนเดียว พอหันกลับมา เงาที่ไหล่เขามาจากไหน?':'The customer was alone when you turned away. Whose shadow is over their shoulder now?')+'</span><b>'+(th?'ดูตัวอย่าง เกมเพลย์ และ GDD':'View trailer, gameplay and GDD')+'</b></span></button>'
+}
