@@ -2,6 +2,7 @@ const cThai={night:'เกมสยองขวัญ 2 มิติ · ที�
 const cShort={night:'2D horror shop simulator · Team of 3',rails:'First-person horror · Solo',knight:'Co-op action RPG',ramen:'Time management · Team of 5',songkran:'Thailand Summer Jam · 7 days',asset:'Blacksmith workshop',ball:'Three-stage platformer'}
 const projects=[
 ['night','night85.jpg','Design','1:28','Run a small shop on the night shift. Decide whether to serve each customer or use a talisman to banish a spirit.','How can a routine task make the player uneasy? Reaching for an item takes the customer out of view. When the player turns back, a shadow may have appeared over a shoulder.','I designed the sequence of serving customers and timed the clues that inform the decision to sell or use a talisman.'],
+['ashes','ayutthaya/menu.jpg','Design','','A royal swordsman fights through a fictional, cursed Ayutthaya to silence the general at the bell court.','When should the player parry, and when should they roll? A slow civilian swing teaches the first deflection. The general then forces a change of habit with a sweep that breaks through any guard.','I chose the setting, the undead siege and the focus on sword parries. I used AI to develop combat details, the level layout, code, procedural models and design documentation.'],
 ['rails','rails.jpg','Design Code','0:23','A first-person horror game about finding three keys to unlock a railway tunnel.','Limited visibility keeps the next stretch of track uncertain. Sound gives the player a reason to listen before moving.','I built this solo, from the level layout and gameplay systems to the environmental storytelling.'],
 ['knight','project2.webp','Design','0:14','A co-op action RPG set in a dungeon. A stranger in armor becomes the player’s only ally.','Where can one player stop to help the other without losing the thrill of discovering a new room?','I designed the dungeon layout, wrote the narrative and planned the checkpoint system.'],
 ['ramen','ride.jpg','Design Audio Code','0:23','A young rider takes over the family ramen shop and races to deliver orders.','The dialogue slows things down between deliveries so the player has time to get to know the family.','On a team of five, I wrote the story and dialogue, built the dialogue system and created sound effects.'],
@@ -13,7 +14,7 @@ const $=s=>document.querySelector(s), modal=$('dialog')
 let filter='All',th=false
 function render(){
 $('#filters').innerHTML=['All','Design','Code','Audio','3D Art'].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')
-$('#grid').innerHTML=projects.filter(p=>filter==='All'||p[2].includes(filter)).map(([k,img,t,time])=>k==='night'?nightCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>').join('')
+$('#grid').innerHTML=projects.filter(p=>filter==='All'||p[2].includes(filter)).map(([k,img,t,time])=>k==='night'?nightCard():k==='ashes'?ashCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>').join('')
 }
 const ui=['Work','About','Contact','View work','Résumé','Portfolio PDF','Selected work','About me','Get in touch','Download résumé','Portfolio PDF','Back to top']
 const thai=['ผลงาน','เกี่ยวกับผม','ติดต่อ','ดูผลงาน','เรซูเม่','พอร์ต PDF','ผลงานที่เลือกมา','เกี่ยวกับผม','ติดต่อผม','ดาวน์โหลดเรซูเม่','พอร์ต PDF','กลับขึ้นด้านบน']
@@ -25,6 +26,11 @@ const key=e.target.closest('button')?.dataset.key
 if(!key)return
 const c=cases[key],p=projects.find(x=>x[0]===key)
 $('article').innerHTML='<div class="role">'+c.label+'</div><h2 id="title">'+c.title+'</h2><small>'+c.role+'</small>'+(c.video?'<video playsinline controls autoplay poster="'+p[1]+'" src="'+c.video+'"></video>':'<br><br>')+'<p>'+(th?c.summary:p[4])+'</p><h3>'+(th?'โจทย์การออกแบบ':'Design focus')+'</h3><p>'+(th?c.focus:p[5])+'</p><h3>'+(th?'สิ่งที่ผมทำ':'My contribution')+'</h3><p>'+(th?c.contribution:p[6])+'</p>'+(gallery[key]||[]).map(([src,label])=>'<figure><a href="'+src+'" target="_blank"><img loading="lazy" src="'+src+'" alt="'+label+'"></a><figcaption>'+label+'</figcaption></figure>').join('')
+if(key==='ashes'){
+ const details=$('article p')
+ details.insertAdjacentHTML('beforebegin',ashLinks()+'<p class="controls">'+(th?'เล่นบนคอมพิวเตอร์ · WASD เดิน · Q ล็อกเป้า · F ปัดดาบ · Space กลิ้งหลบ':'Desktop · WASD move · Q lock on · F parry · Space roll')+'</p><img src="ayutthaya/boss.jpg" alt="The Cursed General">')
+ $('article').insertAdjacentHTML('beforeend','<h3>'+(th?'เส้นทางสู่ลานบัลลังก์':'The route to the throne')+'</h3><p>'+(th?'คบไฟคู่พาผู้เล่นจากศาลาไปยังตลาด เมื่อเปิดประตูจากด้านในตลาด ผู้เล่นจะกลับมาใช้ทางลัดได้หลังเกิดใหม่ ส่วนโคมหน้าวัดช่วยให้กลับไปลองสู้บอสได้เร็วขึ้น':'Paired flames lead from the pavilion to the market. A gate unlocked from the market side shortens the next run. The temple lantern puts retries close to the boss.')+'</p><figure><a href="ayutthaya/Map.svg" target="_blank" rel="noopener"><img src="ayutthaya/Map.svg" alt="Ayutthaya level map"></a><figcaption>'+(th?'เส้นประคือทางหลัก · สีส้มคือทางลัด · จุดสีเขียวคือจุดพัก':'Dashed path · Orange shortcut · Mint checkpoints')+'</figcaption></figure>')
+}
 if(key==='night'){
  const player=$('article video')
  const row=document.createElement('div')
@@ -63,4 +69,11 @@ $("#lang").click()
 
 function nightCard(){
  return '<button class="card night" data-key="night"><span class="pic"><img src="night85.jpg" alt=""><i>▶ Trailer · 1:28</i></span><span class="feature"><small>FEATURED PROJECT</small><strong>NIGHT SHIFT</strong><em>'+(th?cThai.night:cShort.night)+'</em><small>Game Designer · Unity · PC</small><span class="story">'+(th?'ตอนหันไปหยิบของ ลูกค้ายังยืนอยู่คนเดียว พอหันกลับมา เงาที่ไหล่เขามาจากไหน?':'The customer was alone when you turned away. Whose shadow is over their shoulder now?')+'</span><b>'+(th?'ดูตัวอย่าง เกมเพลย์ และ GDD':'View trailer, gameplay and GDD')+'</b></span></button>'
+}
+
+function ashLinks(){
+ return '<div class="clips ashLinks"><a href="ayutthaya/index.html" target="_blank" rel="noopener">'+(th?'▶ เล่นเดโมบน PC':'▶ Play demo on PC')+'</a><a href="Ashes-of-Ayutthaya-GDD.pdf" target="_blank" rel="noopener">'+(th?'อ่าน GDD · PDF 6 หน้า':'View GDD · Thai PDF (6 pages)')+'</a></div>'
+}
+function ashCard(){
+ return '<div class="card night ashes" id="ashes"><button class="pic" data-key="ashes" aria-label="Ashes of Ayutthaya"><img src="ayutthaya/menu.jpg" alt="Ashes of Ayutthaya"></button><div class="feature"><small>PLAYABLE DEMO　 /　 v0.1.0</small><strong>Ashes of Ayutthaya</strong><em>'+(th?'แอ็กชัน 3 มิติ · อยุธยาแฟนตาซี':'3D action · Thai dark fantasy')+'</em><small>Game Concept · Combat Design · Three.js</small><span class="story">'+(th?'อ่านจังหวะดาบ ปัดให้ศัตรูเสียหลัก แล้วฝ่าตลาดร้างไปเผชิญหน้ากับขุนศึกอาถรรพ์':'Read each swing, break the enemy’s posture and cross the abandoned market to face the Cursed General.')+'</span>'+ashLinks()+'<button class="more" data-key="ashes">'+(th?'ดูแนวคิดและผังด่าน ↗':'Explore the design and level map ↗')+'</button></div></div>'
 }
