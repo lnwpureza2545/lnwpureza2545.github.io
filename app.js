@@ -2,8 +2,8 @@ const cThai={night:'เกมสยองขวัญ 2 มิติ · ที�
 const cShort={night:'2D horror shop simulator · Team of 3',rails:'First-person horror · Solo',knight:'Co-op action RPG',ramen:'Time management · Team of 5',songkran:'Thailand Summer Jam · 7 days',asset:'Blacksmith workshop',ball:'Three-stage platformer'}
 const projects=[
 ['night','night85.jpg','Design','1:28','Run a small shop on the night shift. Decide whether to serve each customer or use a talisman to banish a spirit.','How can a routine task make the player uneasy? Reaching for an item takes the customer out of view. When the player turns back, a shadow may have appeared over a shoulder.','I designed the sequence of serving customers and timed the clues that inform the decision to sell or use a talisman.'],
-['ashes','ayutthaya/v96/combat.jpg','Design','','In, a royal swordsman, must cross a cursed city inspired by Ayutthaya. Players can sneak behind a sentry or take a duel head-on. Every swing spends stamina they might need for a dodge.','Khun Det drops his shoulder as the sound of metal signals a long slash. I wanted players to try stepping out of reach and punishing the miss. On hard difficulty, a missed long slash leaves at least 0.59 seconds before his next attack.','I came up with the game concept and wrote the design document with AI assistance on some sections. I made sword parries the core mechanic and drew the visual direction from Thai mythology. I then experimented with AI to turn the concept into a playable build. AI helped develop the combat system, layouts, code, 3D models and tests.'],
 ['rails','rails.jpg','Design Code','0:23','A first-person horror game about finding three keys to unlock a railway tunnel.','Limited visibility keeps the next stretch of track uncertain. Sound gives the player a reason to listen before moving.','I built this solo, from the level layout and gameplay systems to the environmental storytelling.'],
+['ashes','ayutthaya/v96/combat.jpg','Design','','In, a royal swordsman, must cross a cursed city inspired by Ayutthaya. Players can sneak behind a sentry or take a duel head-on. Every swing spends stamina they might need for a dodge.','Khun Det drops his shoulder as the sound of metal signals a long slash. I wanted players to try stepping out of reach and punishing the miss. On hard difficulty, a missed long slash leaves at least 0.59 seconds before his next attack.','I came up with the game concept and wrote the design document with AI assistance on some sections. I made sword parries the core mechanic and drew the visual direction from Thai mythology. I then experimented with AI to turn the concept into a playable build. AI helped develop the combat system, layouts, code, 3D models and tests.'],
 ['knight','project2.webp','Design','0:14','A co-op action RPG set in a dungeon. A stranger in armor becomes the player’s only ally.','Where can one player stop to help the other without losing the thrill of discovering a new room?','I designed the dungeon layout, wrote the narrative and planned the checkpoint system.'],
 ['ramen','ride.jpg','Design Audio Code','0:23','A young rider takes over the family ramen shop and races to deliver orders.','The dialogue slows things down between deliveries so the player has time to get to know the family.','On a team of five, I wrote the story and dialogue, built the dialogue system and created sound effects.'],
 ['songkran','songkran-cover.webp','Design','','Get to the office during Songkran without getting wet in this seven-day game jam design.','Six recognizable trap types let players weigh a faster route against arriving soaked.','I wrote the game design document and designed the core loop, traps and checkpoints. I also set the visual and audio direction.'],
@@ -11,10 +11,13 @@ const projects=[
 ['ball','project-ball.png','Code','0:16','Guide a ball through three stages and reach the portal in this Unity 2D platformer.','The first stages teach movement and jump timing before the tougher platform sequences.','I implemented movement, scoring, health, respawning and level progression in C#.']
 ]
 const $=s=>document.querySelector(s), modal=$('dialog')
+const other=['songkran','ball']
 let filter='All',th=false
 function render(){
 $('#filters').innerHTML=['All','Design','Code','Audio','3D Art'].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')
-$('#grid').innerHTML=projects.filter(p=>filter==='All'||p[2].includes(filter)).map(([k,img,t,time])=>k==='night'?nightCard():k==='ashes'?ashCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>').join('')
+const card=([k,img,t,time])=>k==='night'?nightCard():k==='rails'?railsCard():k==='ashes'?ashCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>'
+const shown=projects.filter(p=>filter==='All'||p[2].includes(filter)),main=shown.filter(p=>!other.includes(p[0])),rest=shown.filter(p=>other.includes(p[0]))
+$('#grid').innerHTML=main.map(card).join('')+(rest.length?'<div class="others"><h3>'+(th?'งานอื่น ๆ':'Other work')+'</h3>'+rest.map(card).join('')+'</div>':'')
 }
 const ui=['Work','About','Contact','View work','Résumé','Portfolio PDF','Selected work','About me','Get in touch','Download résumé','Portfolio PDF','Back to top']
 const thai=['ผลงาน','เกี่ยวกับผม','ติดต่อ','ดูผลงาน','เรซูเม่','พอร์ต PDF','ผลงานที่เลือกมา','เกี่ยวกับผม','ติดต่อผม','ดาวน์โหลดเรซูเม่','พอร์ต PDF','กลับขึ้นด้านบน']
@@ -70,6 +73,10 @@ $("#lang").click()
 
 function nightCard(){
  return '<button class="card night" data-key="night"><span class="pic"><img src="night85.jpg" alt=""><i>▶ Trailer · 1:28</i></span><span class="feature"><small>FEATURED PROJECT</small><strong>NIGHT SHIFT</strong><em>'+(th?cThai.night:cShort.night)+'</em><small>Game Designer · Unity · PC</small><span class="story">'+(th?'ตอนหันไปหยิบของ ลูกค้ายังยืนอยู่คนเดียว พอหันกลับมา เงาที่ไหล่เขามาจากไหน?':'The customer was alone when you turned away. Whose shadow is over their shoulder now?')+'</span><b>'+(th?'ดูตัวอย่าง เกมเพลย์ และ GDD':'View trailer, gameplay and GDD')+'</b></span></button>'
+}
+
+function railsCard(){
+ return '<button class="card night railsFeature" data-key="rails"><span class="pic"><img src="rails.jpg" alt=""><i>▶ 0:23</i></span><span class="feature"><small>SOLO PROJECT</small><strong>Abandoned Rails</strong><em>'+(th?cThai.rails:cShort.rails)+'</em><small>Game Designer · Programmer · Unity</small><span class="story">'+(th?'ไฟฉายส่องไปได้แค่ไม่กี่ก้าว จะเดินต่อ หรือหยุดฟังก่อน?':'The flashlight only reaches a few steps ahead. Keep walking, or stop and listen?')+'</span><b>'+(th?'ดูเกมเพลย์และแนวคิด':'View gameplay and design notes')+'</b></span></button>'
 }
 
 function ashLinks(){
