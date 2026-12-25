@@ -39,13 +39,19 @@ const ACC=[
 ['พวงมาลัย',['rose','jasmine'],'ดอกไม้สองชนิดบนด้ายเส้นเดียว'],['ราวตากผ้า',['cotton','lavender'],'เสื้อขาวกับลมสมุนไพร']];
 const CLASH=[['pear','oud'],['mandarin','leather'],['cherry','lavender'],['pandan','leather'],['cotton','coffee']];
 const count=h=>h.reduce((o,i)=>(o[i]=(o[i]||0)+1,o),{}),cl=v=>Math.max(0,Math.min(10,v));
+// ตระกูลกลิ่น: ด้านที่เด่นเกินค่าเฉลี่ยของวัตถุดิบทั้งชั้น
+const FAM={'Citrus / Fresh':['fr','fu'],Floral:['fl'],Woody:['wo'],Amber:['wa','sw'],Gourmand:['go'],'Musk / Clean':['cl','po'],'Smoky / Leather':['sm','da']};
+const BASE=AT.map((_,j)=>ING.reduce((x,i)=>x+i.a[j],0)/ING.length);
+function family(hist){if(!hist.length)return'';const n=count(hist),a=AT.map((_,j)=>hist.reduce((x,i)=>x+I[i].a[j],0)/hist.length);if(n.lavender>=2&&n.bergamot&&n.musk)return'Aromatic Fougère';if(n.bergamot&&n.rose&&n.sandal&&(n.leather||n.incense))return'Chypre';
+  return Object.entries(FAM).map(([k,v])=>[k,v.reduce((x,i)=>x+a[AT.indexOf(i)]-BASE[AT.indexOf(i)],0)/v.length]).sort((x,y)=>y[1]-x[1])[0][0]}
 function analyse(hist,conc=1){
   const n=count(hist),ids=Object.keys(n),tot=hist.length;
   const st=W.map((w,k)=>{let s=0;const a=AT.map(()=>0);for(const i of ids){const q=n[i]*w[I[i].note];s+=q;I[i].a.forEach((v,j)=>a[j]+=v*q)}
     return{a:a.map(v=>s?v/s:0),own:ids.filter(i=>I[i].note===KEY[k]).reduce((x,i)=>x+n[i],0),lead:ids.filter(i=>w[I[i].note]).sort((x,y)=>n[y]*w[I[y].note]-n[x]*w[I[x].note])}});
   const avg=k=>tot?ids.reduce((x,i)=>x+I[i][k]*n[i],0)/tot:0,acc=ACC.filter(a=>a[1].every(i=>n[i]>=2));
   const pr=tot?cl(avg('proj')+CONC[conc][1]):0,la=tot?cl(avg('last')+CONC[conc][2]):0;
-  return{n,tot,st,ex:{pr,la,si:pr*.6+la*.4,cx:Math.min(10,ids.length*1.25+acc.length)},acc,clash:CLASH.filter(c=>c.every(i=>n[i])),cost:ids.reduce((x,i)=>x+I[i].cost*n[i],0)}}
+  const sh=KEY.map((k,i)=>tot?st[i].own/tot:0),bal=tot?cl(10-(Math.abs(sh[0]-.28)+Math.abs(sh[1]-.36)+Math.abs(sh[2]-.36))*9-CLASH.filter(c=>c.every(i=>n[i])).length*2):0;
+  return{n,tot,st,bal,ex:{pr,la,si:pr*.6+la*.4,cx:Math.min(10,ids.length*1.25+acc.length)},acc,clash:CLASH.filter(c=>c.every(i=>n[i])),cost:ids.reduce((x,i)=>x+I[i].cost*n[i],0)}}
 const parseRef=s=>s.split(' ').flatMap(x=>{const[,id,n]=x.match(/^([a-z]+)(\d+)$/);if(!I[id])throw Error('ref '+id);return Array(+n).fill(id)});
 // Hidden Scent Profile: ช่วงค่าที่ลูกค้ายอมรับ คำนวณรอบสูตรอ้างอิง
 const rng=(v,neg)=>neg?[0,v+.9]:[v-.8,Math.min(10,v+1.9)];
@@ -67,7 +73,7 @@ function judge(hist,conc,req){
 /* Dialogue Manager: แปลงบทเป็นคำสั่งเรียงบรรทัด */
 const EXP='n s y d h k l t'.split(' '),cache=new Map();
 function effects(t){const e=[];t=t.trim();if(!t)return e;let m=t.match(/(?:^|\s)c:(.*)$/);if(m){e.push(['c',m[1].trim()]);t=t.slice(0,m.index)}
-  for(const x of t.split(/\s+/).filter(Boolean)){m=x.match(/^t([+-]\d+)$/);if(m){e.push(['t',+m[1]]);continue}m=x.match(/^(f|p|gift|ing|x):(\w+)$/);if(!m)throw Error('effect '+x);e.push([m[1],m[2]])}return e}
+  for(const x of t.split(/\s+/).filter(Boolean)){m=x.match(/^([tu])([+-]\d+)$/);if(m){e.push([m[1],+m[2]]);continue}m=x.match(/^(f|p|gift|ing|x):(\w+)$/);if(!m)throw Error('effect '+x);e.push([m[1],m[2]])}return e}
 function head(s){let cond='',eff=[];const m=s.match(/^\{([^}]+)\}\s*/);if(m){cond=m[1];s=s.slice(m[0].length)}const i=s.indexOf(' ~ ');if(i>=0){eff=effects(s.slice(i+3));s=s.slice(0,i)}return{s:s.trim(),cond,eff}}
 function line(raw){const{s,cond,eff}=head(raw);if(s==='..')return{k:'pause',cond,eff};const m=s.match(/^(me|>|[a-z]):\s*(.*)$/);if(!m||(m[1]!=='me'&&m[1]!=='>'&&!EXP.includes(m[1])))throw Error('line '+raw);return{k:'line',e:m[1],t:m[2],cond,eff}}
 function compile(src){if(cache.has(src))return cache.get(src);const L=src.split('\n').filter(x=>x.trim()),ops=[];let i=0;
@@ -77,21 +83,22 @@ function compile(src){if(cache.has(src))return cache.get(src);const L=src.split(
   cache.set(src,ops);return ops}
 
 const SCRIPT_V=2,shuffle=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({v:SCRIPT_V,phase:'title',day:1,slot:0,today:[],sc:null,hist:[],conc:1,stage:0,blot:2,skin:1,notes:[],remade:false,money:400,own:ING.filter(x=>!x.buy).map(x=>x.id),acc:[],log:[],rel:{},flags:[],p:{warm:0,honest:0,play:0},gifts:[],wk:shuffle(STORY.walkins.length),journal:[],done:[]});
+const fresh=()=>({v:SCRIPT_V,phase:'title',day:1,slot:0,today:[],sc:null,hist:[],conc:1,stage:0,blot:2,skin:1,notes:[],remade:false,debt:0,money:400,own:ING.filter(x=>!x.buy).map(x=>x.id),acc:[],log:[],rel:{},flags:[],p:{warm:0,honest:0,play:0},gifts:[],wk:shuffle(STORY.walkins.length),journal:[],done:[]});
 // Save Compatibility: เซฟเดโมแรก (v1) เก็บเงิน วัตถุดิบ Accord และสูตรไว้ แล้วเริ่มเนื้อเรื่องใหม่
 function migrate(d){if(!d||typeof d!=='object')return null;if(d.v===SCRIPT_V)return{...fresh(),...d};if(d.v!==1)return null;const s=fresh();s.money=Math.max(400,+d.money||0);s.own=[...new Set([...s.own,...(d.own||[]).filter(i=>I[i])])];s.acc=(d.acc||[]).filter(a=>ACC.some(x=>x[0]===a));
   s.log=(d.log||[]).filter(q=>Array.isArray(q.hist)&&q.hist.every(i=>I[i])).map(q=>({name:String(q.name),hist:q.hist,conc:q.conc||0,shape:q.shape||0,old:true}));s.migrated=true;return s}
 
-const rel=(S,id)=>S.rel[id]||(S.rel[id]={t:0,seen:0,clues:[],scores:[],last:'',note:''});
+const rel=(S,id)=>{const r=S.rel[id]||(S.rel[id]={t:0,u:0,seen:0,clues:[],scores:[],last:'',note:''});if(r.u===undefined)r.u=r.clues.length;return r};
 const item=S=>S.today[S.slot];
 function info(S,it=item(S)){if(!it)return null;if(it.t==='r'){const v=STORY.visits.find(x=>x.who===it.id&&x.n===it.n);return{...STORY.cast[it.id],...v,id:it.id,reg:true}}
-  if(it.t==='w'){const w=STORY.walkins[it.i];return{...w,voice:'any',id:'w'+it.i,re:null}}return{id:'final',final:true}}
+  if(it.t==='w'){const w=STORY.walkins[it.i];return{...w,voice:'any',id:'w'+it.i,re:null}}if(it.t==='s'){const c=STORY.scenes.find(x=>x.id===it.id);return{...c,sid:c.id,id:'me',name:c.name||'',voice:'any',scene:true}}
+  return{id:'final',final:true}}
 const persona=S=>Object.entries(S.p).sort((a,b)=>b[1]-a[1])[0][0];
 function test(S,c,id){if(!c)return true;return c.split('&').every(x=>{let neg=false;x=x.trim();if(x[0]==='!'){neg=true;x=x.slice(1)}const r=rel(S,id);let m,v;
-  if(m=x.match(/^t>=(\d+)$/))v=r.t>=+m[1];else if(m=x.match(/^r>=(\d+)$/))v=(r.scores.at(-1)??0)>=+m[1];else if(m=x.match(/^f:(\w+)$/))v=S.flags.includes(m[1]);else if(m=x.match(/^p:(\w+)$/))v=persona(S)===m[1];else throw Error('cond '+x);return v!==neg})}
+  if(m=x.match(/^t>=(\d+)$/))v=r.t>=+m[1];else if(m=x.match(/^u>=(\d+)$/))v=r.u>=+m[1];else if(m=x.match(/^b>=(\d+)$/))v=r.t+r.u>=+m[1];else if(m=x.match(/^r>=(\d+)$/))v=(r.scores.at(-1)??0)>=+m[1];else if(m=x.match(/^f:(\w+)$/))v=S.flags.includes(m[1]);else if(m=x.match(/^p:(\w+)$/))v=persona(S)===m[1];else throw Error('cond '+x);return v!==neg})}
 const add=(a,x)=>{if(!a.includes(x)){a.push(x);return true}return false};
-function apply(S,eff,id,ev=[]){for(const[k,v]of eff){const r=rel(S,id);if(k==='t')r.t=Math.max(-3,r.t+v);else if(k==='f')add(S.flags,v);else if(k==='p')S.p[v]++;else if(k==='c'){if(add(r.clues,v)){S.notes.push(v);ev.push(['clue',v])}}
-  else if(k==='gift'){if(add(S.gifts,v))ev.push(['gift',STORY.gifts[v]])}else if(k==='ing'){if(add(S.own,v))ev.push(['gift',I[v].n])}else if(k==='x')S.redo=true}return ev}
+function apply(S,eff,id,ev=[]){for(const[k,v]of eff){const r=rel(S,id);if(k==='t')r.t=Math.max(-3,r.t+v);else if(k==='u')r.u+=v;else if(k==='f')add(S.flags,v);else if(k==='p')S.p[v]++;else if(k==='c'){if(add(r.clues,v)){r.u++;S.notes.push(v);ev.push(['clue',v])}}
+  else if(k==='gift'){if(add(S.gifts,v))ev.push(['gift',STORY.gifts[v]])}else if(k==='ing'){if(add(S.own,v))ev.push(['gift',I[v].n])}else if(k==='x'){if(v==='sell'){S.money+=1500;ev.push(['gift','เงิน ฿1500'])}else S.redo=true}}return ev}
 const fill=(S,t,id)=>{const r=rel(S,id);return t.replace(/%last%/g,r.last||'ขวดนั้น').replace(/%note%/g,r.note||'')};
 
 /* เดินบท: advance ไปจนเจอบรรทัดที่ต้องแสดง แล้ว settle ให้ ip ชี้คำสั่งที่มีผลถัดไป */
@@ -107,15 +114,17 @@ function pick(S,i){const sc=S.sc,o=compile(sc.src)[sc.ip],ev=[];if(i<0)sc.ip=o.e
 /* Narrative Director + Customer Schedule */
 const EXTRA={2:1,6:1,9:1,12:1,13:1,14:1};
 function startDay(S){S.slot=0;const pull=()=>{const i=S.wk.shift();if(i===undefined)return null;S.wk.push(i);return{t:'w',i}};
+  const sc=at=>STORY.scenes.filter(x=>x.day===S.day&&x.at===at).map(x=>({t:'s',id:x.id}));
   if(S.day===16){S.today=[{t:'final'}]}else{const V=STORY.visits.filter(v=>v.day===S.day),ok=V.filter(v=>test(S,v.cond,v.who));S.today=ok.map(v=>({t:'r',id:v.who,n:v.n}));const miss=V.length-ok.length;S.missed=V.filter(v=>!ok.includes(v)).map(v=>v.who);for(let k=0;k<(EXTRA[S.day]||0)+miss;k++){const w=pull();if(w)S.today.push(w)}}
-  S.dayLog=[];S.phase=STORY.pages[S.day]?'page':'talk';if(S.phase==='talk')beginVisit(S)}
+  S.today=[...sc('start'),...S.today,...sc('end')];S.dayLog=[];S.bill=null;S.phase=STORY.pages[S.day]&&S.day!==16?'page':'talk';if(S.phase==='talk')beginVisit(S)}
 const clearBench=S=>Object.assign(S,{hist:[],conc:1,stage:0,blot:2,skin:1,notes:[],remade:false,redo:false,said:null});
-function beginVisit(S){clearBench(S);const c=info(S);if(c.final){S.phase='bench';S.sc=null;return[]}S.phase='talk';S.sc=null;return open(S,c.src,'visit')}
+function beginVisit(S){clearBench(S);const c=info(S);if(c.final){S.sc=null;S.phase=S.p12?'bench':'page';S.p12=true;return[]}S.phase='talk';S.sc=null;return open(S,c.src,'visit')}
 // จบบทคุย: ไปโต๊ะปรุง / จบการมาเยือน
-function endScene(S){const c=info(S);if(S.sc.kind==='visit'){if(c.req){S.phase='bench';return'bench'}rel(S,c.id).seen++;S.dayLog.push(c.j[0]);return nextVisit(S)}
+function endScene(S){const c=info(S);if(c.scene)return nextVisit(S);if(S.sc.kind==='visit'){if(c.req){S.phase='bench';return'bench'}rel(S,c.id).seen++;S.dayLog.push(c.j[0]);return nextVisit(S)}
   if(S.redo){S.redo=false;S.remade=true;S.blot=Math.max(S.blot,1);S.skin=Math.max(S.skin,1);S.pend=null;S.phase='bench';return'bench'}
   commit(S);return nextVisit(S)}
-function nextVisit(S){S.slot++;if(S.slot<S.today.length){beginVisit(S);return'visit'}S.phase='journal';return'journal'}
+function nextVisit(S){S.slot++;if(S.slot<S.today.length){beginVisit(S);return'visit'}payBill(S);S.phase='journal';return'journal'}
+function payBill(S){const b=STORY.bills[S.day];if(!b){S.bill=null;return}const due=b[1]+(S.debt||0),paid=Math.min(S.money,due);S.money-=paid;S.debt=due-paid;S.bill={name:b[0],amt:b[1],paid,debt:S.debt}}
 
 /* Customer Reaction */
 const say=(c,t,n=0)=>{const v=STORY.voice[c.voice]||STORY.voice.any;return n?t+v[n%2?2:3]:v[0]+t+v[1]};
@@ -133,14 +142,19 @@ function deliver(S,name,shape,pi){const c=info(S),r=analyse(S.hist,S.conc);S.mon
   const f=['s','s','s','n','h','d'][T],re=c.reg?c.re[T]:(T<=2?c.ok:c.no),L=[c.reg?`${f}: ${re}`:re];
   if(T<=1&&c.reg)L.push('s: '+say(c,STORY.good[2][S.day%3]));
   const seen={};const M=j.miss.filter(m=>m.z>.1&&!seen[m.id]&&(seen[m.id]=1)).slice(0,T<=1?0:T===2?1:2);M.forEach((m,n)=>L.push(`${T>3?'h':'t'}: ${say(c,phrase(m),n)}`));
-  if(over)L.push('h: '+say(c,STORY.err.price)+(T<4?' … มีเท่านี้':''));
+  if(T>2&&c.reg&&S.notes.length>=2)L.push('>: '+c.name+'ยังไม่ลุกไปไหน นั่งคุยเรื่องอื่นต่ออีกพักหนึ่ง');
+  if(over)L.push('h: '+say(c,STORY.err.price)+(T<4?' มีเท่านี้':''));
   if(T>=4&&!S.remade)L.push('* ขอแก้ให้ใหม่อีกครั้งได้ไหม ~ t+1 x:remake','  h: '+(c.reg?say(c,'ลองดูก็ได้'):'ก็ได้'),'* ขอโทษที่ยังไม่ใช่ ~ p:honest','  n: ไม่เป็นไร');
   else if(T<=3||S.remade){if(c.out)L.push(...c.out)}
   S.sc.kind='react';open(S,L.join('\n'),'react');S.phase='talk';return q}
-function commit(S){if(!S.pend)return;const c=info(S),{q,over,pi}=S.pend,r=rel(S,c.id);r.t+=[3,2,1,0,-1,-2][q.tier]-(over?1:0)+(pi===0?1:0);r.t=Math.max(-3,r.t);r.scores.push(q.score);r.last=q.name;r.seen++;const n=count(q.hist);r.note=I[Object.keys(n).sort((a,b)=>n[b]-n[a])[0]].n;S.money+=q.paid;S.log.push(q);S.dayLog.push(c.reg?c.j[q.tier<=2?0:1]:`${c.name}${q.tier<=2?'ได้ “'+q.name+'” กลับไป':'กลับไปพร้อมขวดที่ยังไม่ใช่ “'+q.name+'”'}`);S.pend=null}
+function commit(S){if(!S.pend)return;const c=info(S),{q,over,pi}=S.pend,r=rel(S,c.id);const heard=S.notes.length>=2;r.t+=[2,1,1,0,0,-1][q.tier]+(q.tier>2&&heard?1:0)-(over?1:0)+(pi===0?1:0);r.t=Math.max(-3,r.t);r.scores.push(q.score);r.last=q.name;r.seen++;const n=count(q.hist);r.note=I[Object.keys(n).sort((a,b)=>n[b]-n[a])[0]].n;S.money+=q.paid;S.log.push(q);S.dayLog.push(c.reg?c.j[q.tier<=2?0:1]:`${c.name}${q.tier<=2?'ได้ “'+q.name+'” กลับไป':'กลับไปพร้อมขวดที่ยังไม่ใช่ “'+q.name+'”'}`);S.pend=null}
 function closeDay(S,ri){const R=STORY.reflect[ri];S.p[R[0]]++;S.journal.push({day:S.day,lines:S.dayLog,ref:R[1]});S.day++;startDay(S)}
-function ending(S,id){const r=rel(S,id),a=r.scores.length?r.scores.reduce((x,y)=>x+y)/r.scores.length:60;return r.t>=9&&a>=62?0:r.t>=4?1:2}
+// ฉากจบของตัวละครดูความไว้ใจกับความเข้าใจ ไม่ดูคะแนนน้ำหอม
+function ending(S,id){const r=rel(S,id);return r.t>=5&&r.t+r.u>=11?0:r.t+r.u>=5?1:2}
+const growth=(S,id)=>STORY.grow[id].filter(g=>S.flags.includes(g[0])).map(g=>g[1]);
+function identity(S){const l=S.log.filter(q=>!q.old&&q.score!==undefined);if(l.length<3)return null;const n={};l.forEach(q=>{let f=family(q.hist);if(f==='Aromatic Fougère')f='Musk / Clean';if(f==='Chypre')f='Woody';n[f]=(n[f]||0)+1});const f=Object.entries(n).sort((a,b)=>b[1]-a[1])[0][0];return{fam:f,text:STORY.identity[f]}}
+const future=S=>['B','C','D'].find(k=>S.flags.includes('end'+k))||'A';
 const chapter=d=>STORY.chapters.findIndex(c=>d>=c.days[0]&&d<=c.days[1]);
-return{AT,ATN,ING,I,CONC,ACC,TIERN,PRICE,count,analyse,parseRef,profile,judge,compile,fresh,migrate,rel,item,info,persona,test,open,advance,peek,pick,startDay,beginVisit,endScene,tryScent,priceOf,deliver,closeDay,ending,chapter,fill,clearBench}
+return{AT,ATN,ING,I,CONC,ACC,TIERN,PRICE,count,analyse,parseRef,profile,judge,compile,fresh,migrate,rel,item,info,persona,test,open,advance,peek,pick,startDay,beginVisit,endScene,tryScent,priceOf,deliver,closeDay,ending,growth,identity,future,family,chapter,fill,clearBench}
 })(typeof STORY!=='undefined'?STORY:require('./story.js'));
 if(typeof module!=='undefined')module.exports=Engine;
