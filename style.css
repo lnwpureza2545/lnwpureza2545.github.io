@@ -34,3 +34,4 @@ dialog{width:min(730px,94%);padding:0;background:#0c1625;border:1px solid #32415
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}article .pair img{margin:0 0 8px;aspect-ratio:16/9;object-fit:cover}.pair figcaption{font-size:.9rem;margin-bottom:18px}article table{width:100%;border-collapse:collapse;margin:0 0 26px;color:#c0ccdc}article :is(th,td){padding:9px 6px;border-bottom:1px solid #263444;text-align:right}article :is(th,td):first-child{text-align:left}article th{color:var(--mint)}@media(max-width:480px){.pair{grid-template-columns:1fr;gap:0}}
 article .clips+h3{margin-top:28px}article td:not(:first-child){white-space:nowrap}
 .oneiria{background:#1c1730;border-color:#5b4d86}.oneiria .feature small:first-child{color:#ffd9a0}
+.spoiler{margin:22px 0;border:1px solid #5b4d86;border-radius:8px;padding:0 16px}.spoiler summary{cursor:pointer;padding:14px 0;color:#ffd9a0;font-weight:700}.spoiler figure{margin:0 0 16px}
