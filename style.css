@@ -35,3 +35,4 @@ dialog{width:min(730px,94%);padding:0;background:#0c1625;border:1px solid #32415
 article .clips+h3{margin-top:28px}article td:not(:first-child){white-space:nowrap}
 .oneiria{background:#1c1730;border-color:#5b4d86}.oneiria .feature small:first-child{color:#ffd9a0}
 .spoiler{margin:22px 0;border:1px solid #5b4d86;border-radius:8px;padding:0 16px}.spoiler summary{cursor:pointer;padding:14px 0;color:#ffd9a0;font-weight:700}.spoiler figure{margin:0 0 16px}
+.firmament{background:#120f1e;border-color:#6b5630}.firmament .feature small:first-child{color:#e0b565}
