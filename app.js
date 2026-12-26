@@ -8,25 +8,48 @@ const projects=[
 ['dla','dla-room.webp','Design','','You wake up locked in a tiled room with a note on the desk. Something in there holds still for as long as you look at it. The way out runs through 18 rooms and five acts, with three endings.','Every task needs your eyes, so working and watching cannot happen at once. When the power fails the rule flips: looking stops helping and you have to stand still. The story asks what happens to you when nobody is watching. It comes through the radio, objects in the room and the way the figure stands, and is never explained outright.','I came up with the concept, wrote the game’s script in Thai and English, and wrote the design document with AI assistance on some sections. I play-test each build in Unity and decide what changes. AI wrote the code and made the models, textures and sounds, including the voices.'],
 ['oneiria','oneiria-cover.webp','Design','','You wake at a station where the trains never leave, between sleep and memory. With Morrow, a moth whose wings are old letter paper, you cross a sea of clouds to reach a giant who has slept so long that moss covers his shoulders.','I wanted a boss who is not an enemy. The Sleeping Giant is a guardian to understand and wake, not something to defeat. He never attacks. His breath is what gets in the way, so players read its rhythm and shelter behind stone walls. The abilities follow the same idea: Lumen reveals what was always there, and Zephyr moves things with wind.','As lead game designer and GDD author, I direct the gameplay systems, narrative, worldbuilding and balancing, and check that the design document stays consistent. I decided that the Giant never attacks, that gliding arrives with Zephyr in place of a double jump, and that falling costs no health. AI handled implementation: code, integration and debugging. It also produced the models, textures, animation and sound, following a set workflow.'],
 ['firmament','firmament-cover.webp','Design','','Vespera, year 117. It is still 6:42. As the Wanderer, you cross the Drowned Quarter with a deck of cards, choosing a route between fights, merchants, events and places to rest before you meet the Clockmaker.','I want every defeat to come from decisions the player had a chance to understand and weigh, not from hidden information or unclear rules. The game does not promise that players will know everything. It does promise that what it shows them is true.','As lead game designer, I wrote the entire game design document and direct the combat systems, balancing, narrative and world. I fixed the order of the damage rules, kept the first enemy at its starting strength unless simulations give a reason to change it, and moved the game to the world of Vespera without changing how it plays. AI wrote the code and produced the models, textures, animation and sound.'],
-['knight','project2.webp','Design','0:14','A co-op action RPG set in a dungeon. A stranger in armor becomes the player’s only ally.','Where can one player stop to help the other without losing the thrill of discovering a new room?','I designed the dungeon layout, wrote the narrative and planned the checkpoint system.'],
-['ramen','ride.jpg','Design Audio Code','0:23','A young rider takes over the family ramen shop and races to deliver orders.','The dialogue slows things down between deliveries so the player has time to get to know the family.','On a team of five, I wrote the story and dialogue, built the dialogue system and created sound effects.'],
+['knight','knight-cover.webp','Design','0:14','A co-op action RPG set in a dungeon. A stranger in armor becomes the player’s only ally.','Where can one player stop to help the other without losing the thrill of discovering a new room?','I designed the dungeon layout, wrote the narrative and planned the checkpoint system.'],
+['ramen','ramen-cover.webp','Design Audio Code','0:23','A young rider takes over the family ramen shop and races to deliver orders.','The dialogue slows things down between deliveries so the player has time to get to know the family.','On a team of five, I wrote the story and dialogue, built the dialogue system and created sound effects.'],
 ['songkran','songkran-cover.webp','Design','','Get to the office during Songkran without getting wet in this seven-day game jam design.','Six recognizable trap types let players weigh a faster route against arriving soaked.','I wrote the game design document and designed the core loop, traps and checkpoints. I also set the visual and audio direction.'],
 ['asset','project3.webp','3D Art','','A blacksmith’s workshop built from a visual reference for real-time rendering.','I focused on keeping the silhouettes distinct and the materials readable in low light.','I modeled high- and low-poly assets, unwrapped UVs, baked maps, textured the props and lit the scene.'],
 ['ball','project-ball.png','Code','0:16','Guide a ball through three stages and reach the portal in this Unity 2D platformer.','The first stages teach movement and jump timing before the tougher platform sequences.','I implemented movement, scoring, health, respawning and level progression in C#.']
 ]
 const $=s=>document.querySelector(s), modal=$('dialog')
-const other=['songkran','ball']
-let filter='All',th=false
+const big=['night','rails','ashes','latelier'],made=['knight','ramen','asset'],dev=['dla','oneiria','firmament'],other=['songkran','ball']
+const tags={playable:['ashes','latelier'],dev,team:['night','ramen'],level:['rails','ashes','dla','knight']}
+const filters=[['all','All','ทั้งหมด'],['playable','Play now','เล่นได้เลย'],['dev','In development','กำลังพัฒนา'],['team','Team','งานทีม'],['level','Level design','ออกแบบด่าน']]
+const did={
+knight:['Designed the dungeon layout, placed the checkpoints and wrote the story.','ออกแบบผังดันเจียน วางจุดเช็กพอยต์ และเขียนเนื้อเรื่อง'],
+ramen:['Wrote the story and dialogue, built the dialogue system and made the sound effects.','เขียนเนื้อเรื่องและบทสนทนา ทำระบบแสดงบทพูด และทำเสียงประกอบ'],
+asset:['Modelled the scene, unwrapped the UVs, made the PBR materials and set the lighting.','ขึ้นโมเดล กาง UV ทำวัสดุ PBR และจัดแสง'],
+dla:['It only moves when nobody is watching, and every task makes you look away.','มันขยับเฉพาะตอนที่ไม่มีใครมอง แต่ทุกงานบังคับให้ละสายตาจากมัน'],
+oneiria:['The island is a sleeping giant. He is not your enemy.','เกาะนี้คือยักษ์ที่หลับมานาน และเขาไม่ใช่ศัตรู'],
+firmament:['Enemies always show their next move. What matters is the card you play.','ศัตรูบอกท่าถัดไปเสมอ ที่เหลืออยู่ที่ว่าคุณจะเล่นการ์ดใบไหน']}
+let filter='all',th=false
+function mini([k,img,,time]){
+ return '<button class="card mini '+k+'" data-key="'+k+'"><span class="pic"><img loading="lazy" src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+(th?cThai[k]:cShort[k]).replace(/ · (กำลังพัฒนา|In development)$/,'')+'</em>'+(did[k]?'<span class="did">'+did[k][+th]+'</span>':'')+'<small>'+cases[k].role+'</small></button>'
+}
+const group=(title,note,body,c='')=>body?'<section class="group '+c+'"><h3>'+title+'</h3>'+(note?'<p>'+note+'</p>':'')+'<div class="row">'+body+'</div></section>':''
+function maps(){
+ return [['dla','dla-map.webp',th?'Room 04 · Don’t Look Away':'Room 04 · Don’t Look Away',th?'งานกระจายอยู่รอบห้อง ส่วนตู้ไฟอยู่หลังฉากกั้น มองจากฝั่งโต๊ะไม่เห็น':'Tasks are spread around the room. The fuse panel sits behind a partition, out of sight from the desk.'],
+ ['ashes','ashes-map.webp',th?'ตลาดและทางลัด · Ashes of Ayutthaya':'Market and shortcut · Ashes of Ayutthaya',th?'เปิดประตูจากฝั่งตลาดแล้ว ทางลัดสีส้มจะพากลับไปที่จุดพัก':'Open the gate from the market side and the orange shortcut leads back to the checkpoint.']]
+ .map(([k,img,t,d])=>'<button class="card map map-'+k+'" data-key="'+k+'"><span class="pic"><img loading="lazy" src="'+img+'" alt="'+t+'"></span><strong>'+t+'</strong><span class="did">'+d+'</span></button>').join('')
+}
 function render(){
-$('#filters').innerHTML=['All','Design','Code','Audio','3D Art'].map(f=>'<button aria-pressed="'+(filter===f)+'">'+f+'</button>').join('')
-const card=([k,img,t,time])=>k==='night'?nightCard():k==='rails'?railsCard():k==='ashes'?ashCard():k==='dla'?dlaCard():k==='oneiria'?oneiriaCard():k==='firmament'?firmamentCard():k==='latelier'?latelierCard():'<button class="card '+k+'" data-key="'+k+'"><span class="pic"><img src="'+img+'" alt="">'+(time?'<i>▶ '+time+'</i>':'')+'</span><strong>'+cases[k].title+'</strong><em>'+ (th?cThai[k]:cShort[k]) +'</em><small>'+cases[k].role+'</small></button>'
-const shown=projects.filter(p=>filter==='All'||p[2].includes(filter)),main=shown.filter(p=>!other.includes(p[0])),rest=shown.filter(p=>other.includes(p[0]))
-$('#grid').innerHTML=main.map(card).join('')+(rest.length?'<div class="others"><h3>'+(th?'งานอื่น ๆ':'Other work')+'</h3>'+rest.map(card).join('')+'</div>':'')
+$('#filters').innerHTML=filters.map(([id,en,t])=>'<button data-filter="'+id+'" aria-pressed="'+(filter===id)+'">'+(th?t:en)+'</button>').join('')
+const cards={night:nightCard,rails:railsCard,ashes:ashCard,latelier:latelierCard}
+const pick=list=>projects.filter(p=>list.includes(p[0])&&(filter==='all'||tags[filter].includes(p[0])))
+const minis=list=>pick(list).map(mini).join('')
+$('#grid').innerHTML=pick(big).map(p=>cards[p[0]]()).join('')
++(filter==='all'||filter==='level'?group(th?'ผังด่าน':'Level maps','',maps(),'maps'):'')
++group(th?'ผลงานอื่น':'More projects','',minis(made))
++group(th?'กำลังพัฒนา':'In development',th?'ผมออกแบบเกมและกำกับทิศทาง ส่วนโค้ดและงานภาพทำโดย AI ยังไม่มีตัวให้ดาวน์โหลด':'I design and direct these games. AI produces the code and art. No public builds yet.',minis(dev))
++group(th?'งานเล็กและเกมแจม':'Small projects and game jam','',minis(other),'others')
 }
 const ui=['Work','About','Contact','View work','Résumé','Portfolio PDF','Selected work','About me','Get in touch','Download résumé','Portfolio PDF','Back to top']
 const thai=['ผลงาน','เกี่ยวกับผม','ติดต่อ','ดูผลงาน','เรซูเม่','พอร์ต PDF','ผลงานที่เลือกมา','เกี่ยวกับผม','ติดต่อผม','ดาวน์โหลดเรซูเม่','พอร์ต PDF','กลับขึ้นด้านบน']
 function labels(){document.querySelectorAll('nav a,.actions a,h2:not(#title),.links a:nth-child(n+4)').forEach((el,i)=>{[...el.childNodes].find(n=>n.nodeType===3).textContent=(th?thai:ui)[i]})}
-$('#filters').onclick=e=>{if(e.target.matches('button')){filter=e.target.textContent;render();$('#filters [aria-pressed=true]').focus({preventScroll:true})}}
+$('#filters').onclick=e=>{const id=e.target.dataset.filter;if(id){filter=id;render();$('#filters [aria-pressed=true]').focus({preventScroll:true})}}
 const gallery={ramen:[['ramen-progress-1.png','Dialogue prototype'],['project-ramen.png','Dialogue sounds in Audacity'],['ramen-progress-2.png','Engine distortion in Audacity'],['ramen-progress-3.png','Sound library']],asset:[['3d-reference.webp','Visual reference'],['3d-realwork.webp','My final render']],songkran:[['Peemapol_TSJ2026.webp','Certificate of participation · Thailand Summer Jam 2026']]}
 $('#grid').onclick=e=>{
 const key=e.target.closest('button')?.dataset.key
@@ -111,15 +134,6 @@ function ashCard(){
  return '<div class="card night ashes" id="ashes"><button class="pic" data-key="ashes" aria-label="Ashes of Ayutthaya"><img src="ayutthaya/play/king.jpg" alt="Ashes of Ayutthaya"></button><div class="feature"><small>PLAYABLE PREVIEW</small><strong>Ashes of Ayutthaya</strong><em>'+(th?'แอ็กชัน 3 มิติ · อยุธยาแฟนตาซี':'3D action · Thai dark fantasy')+'</em><small>Game Concept · Combat Design · Three.js / WebGPU</small><span class="story">'+(th?'ข้าไม่ได้ทำเพื่ออาณาจักร ข้าแค่ไม่อยากให้นางตาย แล้วทั้งเมืองก็ไม่มีใครตายอีกเลย':'I did not do it for the kingdom. I only wanted her to live. After that night, nobody in the city could die.')+'</span>'+ashLinks()+'<button class="more" data-key="ashes">'+(th?'ดูเนื้อเรื่อง ระบบคำสาป และผังด่าน ↗':'See the story, curse system and level map ↗')+'</button></div></div>'
 }
 
-function firmamentCard(){
- return '<button class="card night dla firmament" data-key="firmament"><span class="pic"><img src="firmament-cover.webp" alt=""></span><span class="feature"><small>IN DEVELOPMENT</small><strong>The Unwritten Firmament</strong><em>'+(th?cThai.firmament:cShort.firmament)+'</em><small>Lead Game Designer · GDD Author · Unity 6</small><span class="story">'+(th?'ปี 117 แห่ง Vespera เวลายังคงเป็น 6:42 ศัตรูบอกท่าถัดไปให้เห็นก่อนเสมอ ที่เหลืออยู่ที่ว่าคุณจะเล่นการ์ดใบไหน':'Vespera, year 117. It is still 6:42. Enemies always show their next move. What matters is the card you play.')+'</span><b>'+(th?'ดูแนวคิดและภาพจากเกม':'View design notes and screenshots')+'</b></span></button>'
-}
-function oneiriaCard(){
- return '<button class="card night dla oneiria" data-key="oneiria"><span class="pic"><img src="oneiria-cover.webp" alt=""></span><span class="feature"><small>IN DEVELOPMENT</small><strong>ONEIRIA</strong><em>'+(th?cThai.oneiria:cShort.oneiria)+'</em><small>Lead Game Designer · GDD Author · Unity 6</small><span class="story">'+(th?'เกาะนี้กำลังหายใจ เพราะมันคือยักษ์ที่หลับมานาน เขาไม่ใช่ศัตรู แต่คุณต้องเข้าใจเขาก่อนจึงจะปลุกได้':'The island is breathing. It is a giant who has slept for a very long time. He is not your enemy, but you have to understand him before you can wake him.')+'</span><b>'+(th?'ดูแนวคิดและภาพจากเกม':'View design notes and screenshots')+'</b></span></button>'
-}
-function dlaCard(){
- return '<button class="card night dla" data-key="dla"><span class="pic"><img src="dla-room.webp" alt=""></span><span class="feature"><small>IN DEVELOPMENT</small><strong>Don’t Look Away</strong><em>'+(th?cThai.dla:cShort.dla)+'</em><small>Game Design · Level Design · Unity 6 URP</small><span class="story">'+(th?'มันขยับเฉพาะตอนที่ไม่มีใครมอง แต่ทุกงานที่จะพาออกไปได้ บังคับให้ละสายตาจากมัน':'It only moves when nobody is watching. Every task that gets you out needs your eyes somewhere else.')+'</span><b>'+(th?'ดูแนวคิดและผังห้อง':'View design notes and level map')+'</b></span></button>'
-}
 
 function latelierLinks(){
  return '<div class="clips ashLinks"><a href="latelier/index.html" target="_blank" rel="noopener">'+(th?'▶ เล่นในเบราว์เซอร์':'▶ Play in browser (Thai)')+'</a></div>'
